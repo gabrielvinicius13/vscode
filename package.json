@@ -17,7 +17,9 @@
         "Programming Languages"
     ],
     "activationEvents": [
-        "onLanguage:markdown"
+        "onLanguage:markdown",
+        "onLanguage:mdc",
+        "onLanguage:mdx"
     ],
     "keywords": [
         "markdown",
@@ -34,6 +36,12 @@
                 "selector": [
                     {
                         "filenamePattern": "*.md"
+                    },
+                    {
+                        "filenamePattern": "*.mdc"
+                    },
+                    {
+                        "filenamePattern": "*.mdx"
                     }
                 ],
                 "priority": "option"
@@ -42,14 +50,14 @@
         "menus": {
             "explorer/context": [
                 {
-                    "when": "resourceLangId == markdown",
+                    "when": "resourceLangId == markdown || resourceLangId == mdc || resourceLangId == mdx || resourceExtname == .md || resourceExtname == .mdc || resourceExtname == .mdx",
                     "command": "milkdown.open",
                     "group": "navigation"
                 }
             ],
             "editor/context": [
                 {
-                    "when": "resourceLangId == markdown",
+                    "when": "resourceLangId == markdown || resourceLangId == mdc || resourceLangId == mdx || resourceExtname == .md || resourceExtname == .mdc || resourceExtname == .mdx",
                     "command": "milkdown.open",
                     "group": "navigation"
                 }
@@ -212,9 +220,14 @@
     "devDependencies": {
         "@babel/runtime": "^8.1.3",
         "@codemirror/language-data": "^6.3.1",
-        "@milkdown/crepe": "^7.23.0",
-        "@milkdown/kit": "^7.23.0",
-        "@milkdown/plugin-mermaid-pele": "file:../milkdown/packages/plugins/plugin-mermaid-pele",
+        "@milkdown/core": "file:./vendor/milkdown/milkdown-core-7.23.0.tgz",
+        "@milkdown/crepe": "file:./vendor/milkdown/milkdown-crepe-7.23.0.tgz",
+        "@milkdown/ctx": "file:./vendor/milkdown/milkdown-ctx-7.23.0.tgz",
+        "@milkdown/kit": "file:./vendor/milkdown/milkdown-kit-7.23.0.tgz",
+        "@milkdown/plugin-mermaid-pele": "file:./vendor/milkdown/milkdown-plugin-mermaid-pele-7.23.0.tgz",
+        "@milkdown/preset-commonmark": "file:./vendor/milkdown/milkdown-preset-commonmark-7.23.0.tgz",
+        "@milkdown/prose": "file:./vendor/milkdown/milkdown-prose-7.23.0.tgz",
+        "@milkdown/utils": "file:./vendor/milkdown/milkdown-utils-7.23.0.tgz",
         "@types/lodash.throttle": "^4.1.9",
         "@types/node": "^26.6.11",
         "@types/vscode": "^1.74.0",
@@ -231,6 +244,36 @@
         "rimraf": "^6.1.4",
         "tsup": "^9.0.0",
         "typescript": "^7.0.2"
+    },
+    "pnpm": {
+        "overrides": {
+            "@milkdown/components": "file:./vendor/milkdown/milkdown-components-7.23.0.tgz",
+            "@milkdown/core": "file:./vendor/milkdown/milkdown-core-7.23.0.tgz",
+            "@milkdown/crepe": "file:./vendor/milkdown/milkdown-crepe-7.23.0.tgz",
+            "@milkdown/ctx": "file:./vendor/milkdown/milkdown-ctx-7.23.0.tgz",
+            "@milkdown/exception": "file:./vendor/milkdown/milkdown-exception-7.23.0.tgz",
+            "@milkdown/kit": "file:./vendor/milkdown/milkdown-kit-7.23.0.tgz",
+            "@milkdown/plugin-automd": "file:./vendor/milkdown/milkdown-plugin-automd-7.23.0.tgz",
+            "@milkdown/plugin-block": "file:./vendor/milkdown/milkdown-plugin-block-7.23.0.tgz",
+            "@milkdown/plugin-clipboard": "file:./vendor/milkdown/milkdown-plugin-clipboard-7.23.0.tgz",
+            "@milkdown/plugin-cursor": "file:./vendor/milkdown/milkdown-plugin-cursor-7.23.0.tgz",
+            "@milkdown/plugin-diff": "file:./vendor/milkdown/milkdown-plugin-diff-7.23.0.tgz",
+            "@milkdown/plugin-history": "file:./vendor/milkdown/milkdown-plugin-history-7.23.0.tgz",
+            "@milkdown/plugin-indent": "file:./vendor/milkdown/milkdown-plugin-indent-7.23.0.tgz",
+            "@milkdown/plugin-listener": "file:./vendor/milkdown/milkdown-plugin-listener-7.23.0.tgz",
+            "@milkdown/plugin-mermaid-pele": "file:./vendor/milkdown/milkdown-plugin-mermaid-pele-7.23.0.tgz",
+            "@milkdown/plugin-prism": "file:./vendor/milkdown/milkdown-plugin-prism-7.23.0.tgz",
+            "@milkdown/plugin-slash": "file:./vendor/milkdown/milkdown-plugin-slash-7.23.0.tgz",
+            "@milkdown/plugin-streaming": "file:./vendor/milkdown/milkdown-plugin-streaming-7.23.0.tgz",
+            "@milkdown/plugin-tooltip": "file:./vendor/milkdown/milkdown-plugin-tooltip-7.23.0.tgz",
+            "@milkdown/plugin-trailing": "file:./vendor/milkdown/milkdown-plugin-trailing-7.23.0.tgz",
+            "@milkdown/plugin-upload": "file:./vendor/milkdown/milkdown-plugin-upload-7.23.0.tgz",
+            "@milkdown/preset-commonmark": "file:./vendor/milkdown/milkdown-preset-commonmark-7.23.0.tgz",
+            "@milkdown/preset-gfm": "file:./vendor/milkdown/milkdown-preset-gfm-7.23.0.tgz",
+            "@milkdown/prose": "file:./vendor/milkdown/milkdown-prose-7.23.0.tgz",
+            "@milkdown/transformer": "file:./vendor/milkdown/milkdown-transformer-7.23.0.tgz",
+            "@milkdown/utils": "file:./vendor/milkdown/milkdown-utils-7.23.0.tgz"
+        }
     },
     "packageManager": "pnpm@10.33.4"
 }
