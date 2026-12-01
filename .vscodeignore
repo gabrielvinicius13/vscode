@@ -15,3 +15,5 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 milkdown-vscode.gif
+vendor/**
+*.vsix

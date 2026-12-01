@@ -1,5 +1,29 @@
 /* Copyright 2021, Milkdown by Mirone.*/
+import { ResourceManager } from './resource-manager';
 import { vscode } from './api';
+
+function readFileAsBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener(
+            'load',
+            () => {
+                const raw = reader.result?.toString() ?? '';
+                const comma = raw.indexOf(',');
+                resolve(comma >= 0 ? raw.slice(comma + 1) : raw);
+            },
+            false,
+        );
+        reader.addEventListener(
+            'error',
+            () => {
+                reject(reader.error ?? new Error(`Failed to read file: ${file.name}`));
+            },
+            false,
+        );
+        reader.readAsDataURL(file);
+    });
+}
 
 export class ClientMessage {
     private static instance: ClientMessage;
@@ -36,18 +60,24 @@ export class ClientMessage {
         });
     };
 
-    getResource = (url: string) => {
+    getResource = (url: string, requestId = ResourceManager.Instance.nextRequestId('res')) => {
         vscode.postMessage({
             type: 'client-get-resource',
+            requestId,
             url,
         });
     };
 
-    upload = (url: string, base64: string) => {
+    upload = async (file: File): Promise<string> => {
+        const base64 = await readFileAsBase64(file);
+        const requestId = ResourceManager.Instance.nextRequestId('upload');
+        const pending = ResourceManager.Instance.trackUpload(requestId);
         vscode.postMessage({
             type: 'client-upload',
-            url,
+            requestId,
+            url: file.name,
             base64,
         });
+        return pending;
     };
 }

@@ -4,21 +4,24 @@ import { ResourceManager } from './utils/resource-manager';
 import { mermaidPele } from '@milkdown/plugin-mermaid-pele';
 
 function main() {
-    const message = new ClientMessage();
+    const message = ClientMessage.Instance;
     const editor = new EditorManager(message, mermaidPele);
 
-    editor.create();
+    void editor.create();
 
     window.addEventListener('message', (event) => {
-        const message = event.data;
-        switch (message.type) {
+        const data = event.data;
+        switch (data.type) {
             case 'update': {
-                const text = message.text;
-                editor.update(text);
+                editor.update(data.text);
                 return;
             }
             case 'resource-response': {
-                ResourceManager.Instance.resolve(message.origin, message.result);
+                ResourceManager.Instance.resolve(data.origin, data.result);
+                return;
+            }
+            case 'upload-response': {
+                ResourceManager.Instance.resolveUpload(data);
                 return;
             }
         }
