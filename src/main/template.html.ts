@@ -7,7 +7,6 @@ export const getHtmlTemplateForWebView = (webview: vscode.Webview, extensionUri:
 
     const scriptUri = getMediaUri('view.global.js');
     const styleUri = getMediaUri('style.css');
-    const diagramStyleUri = getMediaUri('view.css');
     const nonce = getNonce();
     const csp = [
         "default-src 'none'",
@@ -28,7 +27,6 @@ export const getHtmlTemplateForWebView = (webview: vscode.Webview, extensionUri:
 				<meta http-equiv="Content-Security-Policy" content="${csp}">
 				<meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <link href="${styleUri}" rel="stylesheet" />
-                <link href="${diagramStyleUri}" rel="stylesheet" />
 				<title>Milkdown</title>
 			</head>
 			<body>
