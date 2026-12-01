@@ -1,16 +1,20 @@
-import { languages } from '@codemirror/language-data';
-import { editorViewCtx, editorViewOptionsCtx, parserCtx } from '@milkdown/kit/core';
+import { editorViewCtx, parserCtx } from '@milkdown/kit/core';
 import { vscodeDark, vscodeLight } from '@uiw/codemirror-theme-vscode';
-import { ClientMessage } from './utils/client-message';
+import {
+    withDiagramLanguages,
+    withMermaidDestroyPreview,
+    withMermaidHasPreview,
+    withMermaidPreview,
+} from '@milkdown/plugin-mermaid-pele';
+import type { ClientMessage } from './utils/client-message';
 import { Crepe } from '@milkdown/crepe';
 import type { Editor } from '@milkdown/kit/core';
 import type { MilkdownPlugin } from '@milkdown/kit/ctx';
 import { ResourceManager } from './utils/resource-manager';
 import { Slice } from '@milkdown/kit/prose/model';
+import { languages } from '@codemirror/language-data';
 import { useListener } from './editor-config/listener';
-import { useUploader } from './editor-config/uploader';
 import { vscode } from './utils/api';
-import { withDiagramLanguages, withMermaidPreview } from '@milkdown/plugin-mermaid-pele';
 
 function usesDarkTheme() {
     const { classList } = document.body;
@@ -36,53 +40,36 @@ export class EditorManager {
                 [Crepe.Feature.CodeMirror]: {
                     theme: usesDarkTheme() ? vscodeDark : vscodeLight,
                     languages: withDiagramLanguages(languages),
+                    hasPreview: withMermaidHasPreview(),
                     renderPreview: withMermaidPreview(),
+                    onDestroyPreview: withMermaidDestroyPreview(),
                     previewOnlyByDefault: true,
                     searchPlaceholder: 'Buscar linguagem',
                     noResultText: 'Linguagem não encontrada',
                     copyText: 'Copiar código',
                     previewLabel: 'Prévia',
-                    previewToggleText: (previewOnly) =>
-                        previewOnly ? 'Editar código' : 'Ocultar código',
+                    previewToggleText: (previewOnly) => (previewOnly ? 'Editar código' : 'Ocultar código'),
                 },
                 [Crepe.Feature.ImageBlock]: {
                     proxyDomURL: (originalUrl) => {
                         if (originalUrl.length === 0) {
                             return '';
                         }
+                        const cached = ResourceManager.Instance.getCached(originalUrl);
+                        if (cached) {
+                            return cached;
+                        }
                         const promise = ResourceManager.Instance.add(originalUrl);
-                        ClientMessage.Instance.getResource(originalUrl);
+                        this.message.getResource(originalUrl);
                         return promise;
                     },
-                    onUpload: async (file) => {
-                        const readImageAsBase64 = (file: File): Promise<{ alt: string; src: string }> => {
-                            return new Promise((resolve) => {
-                                const reader = new FileReader();
-                                reader.addEventListener(
-                                    'load',
-                                    () => {
-                                        resolve({
-                                            alt: file.name,
-                                            src: reader.result?.toString().split(',')[1] as string,
-                                        });
-                                    },
-                                    false,
-                                );
-                                reader.readAsDataURL(file);
-                            });
-                        };
-                        const { src: base64 } = await readImageAsBase64(file);
-                        const url = file.name;
-                        this.message.upload(url, base64);
-                        return url;
-                    },
+                    onUpload: async (file) => this.message.upload(file),
                 },
             },
         });
         useListener(crepe, this.message);
         const { editor } = crepe;
         editor.use(this.plugins);
-        useUploader(editor, this.message);
 
         await crepe.create();
 

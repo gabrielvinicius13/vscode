@@ -1,14 +1,13 @@
 .milkdown {
     position: relative;
 
-    * {
+    :where(*) {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
     }
 
-    button,
-    input {
+    :where(button, input) {
         border: none;
         background: none;
         box-shadow: none;
@@ -30,7 +29,7 @@
     }
 
     .ProseMirror {
-        padding: 60px 120px;
+        padding: clamp(24px, 4vw, 60px) clamp(20px, 6vw, 120px);
 
         *::selection {
             background: var(--crepe-color-selected);
